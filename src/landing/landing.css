@@ -1134,6 +1134,15 @@ pre {
 	line-height: 1.55;
 }
 
+.clue-times {
+	margin-left: 8px;
+	padding: 0 7px;
+	border-radius: 99px;
+	background: var(--surface-2);
+	color: var(--ink-3);
+	font: 500 11px/1.7 var(--mono);
+}
+
 .clue-key {
 	grid-area: key;
 	overflow: hidden;

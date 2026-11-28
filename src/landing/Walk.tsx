@@ -205,7 +205,25 @@ function argmax(scores: Int32Array, at: number): number {
 
 interface RankedClue extends Clue {
 	readonly bucket: number;
+	/** Total vote for the winning tag: one bucket weight times how often the key occurs. */
 	readonly vote: number;
+	/** The same key can be emitted more than once; the model adds it each time. */
+	readonly times: number;
+}
+
+/** One entry per distinct key, so the list has stable unique keys and shows each clue's real total. */
+function rankClues(keys: readonly string[], buckets: Int32Array, winner: number): RankedClue[] {
+	const merged = new Map<string, RankedClue>();
+	keys.forEach((key, index) => {
+		const seen = merged.get(key);
+		if (seen) {
+			merged.set(key, { ...seen, times: seen.times + 1, vote: seen.vote + weight(seen.bucket, winner) });
+			return;
+		}
+		const bucket = buckets[index]!;
+		merged.set(key, { ...readClue(key), bucket, vote: weight(bucket, winner), times: 1 });
+	});
+	return [...merged.values()];
 }
 
 export function LinearChapter({ lens }: { lens: Lens }) {
@@ -215,14 +233,8 @@ export function LinearChapter({ lens }: { lens: Lens }) {
 	const raw = lens.raw;
 	const winner = argmax(lens.linear, cursor);
 	const final = lens.final[cursor]!;
-	const clues: RankedClue[] = useMemo(
-		() =>
-			lens.keys[cursor]!.map((key, index) => {
-				const bucket = lens.buckets[cursor]![index]!;
-				return { ...readClue(key), bucket, vote: weight(bucket, winner) };
-			}),
-		[lens, cursor, winner],
-	);
+	const lookups = lens.keys[cursor]!.length;
+	const clues = useMemo(() => rankClues(lens.keys[cursor]!, lens.buckets[cursor]!, winner), [lens, cursor, winner]);
 	const top = [...clues].sort((left, right) => right.vote - left.vote).slice(0, 7);
 	const listed = group === "top" ? top : clues.filter((clue) => clue.group === group);
 	const scores = Array.from({ length: TAG_COUNT }, (_, tag) => lens.linear[cursor * TAG_COUNT + tag]!);
@@ -249,7 +261,7 @@ export function LinearChapter({ lens }: { lens: Lens }) {
 				<div className="wrap">
 					<SectionHead index="03" eyebrow="เบาะแส" dark="เลื่อนดูทีละตัว." light="เห็นสิ่งที่โมเดลเห็น.">
 						<p>
-							แต่ละตัวอักษร โมเดลไม่ได้ “อ่าน” แบบคน มันจดเบาะแสสั้นๆ ราว {clues.length} ข้อ ว่ารอบตัวมันมีอะไรบ้าง ตัวข้างๆ คืออะไร
+							แต่ละตัวอักษร โมเดลไม่ได้ “อ่าน” แบบคน มันจดเบาะแสสั้นๆ ราว {lookups} ข้อ ว่ารอบตัวมันมีอะไรบ้าง ตัวข้างๆ คืออะไร
 							อยู่บรรทัดไหน ตามหลังคำว่า “คุณ” หรือเปล่า ลองเลื่อนเคอร์เซอร์ดู
 						</p>
 					</SectionHead>
@@ -348,7 +360,10 @@ export function LinearChapter({ lens }: { lens: Lens }) {
 												tabIndex={0}
 											>
 												<i className="clue-dot" aria-hidden="true" />
-												<span className="clue-read">{clue.reading}</span>
+												<span className="clue-read">
+													{clue.reading}
+													{clue.times > 1 && <span className="clue-times">×{clue.times}</span>}
+												</span>
 												<code className="clue-key">{clue.key.replace(/\n/gu, "↵")}</code>
 												<span className={`clue-vote ${clue.vote > 0 ? "up" : clue.vote < 0 ? "down" : ""}`}>{signed(clue.vote)}</span>
 											</li>
@@ -401,7 +416,7 @@ export function LinearChapter({ lens }: { lens: Lens }) {
 				</div>
 			</section>
 
-			<SumSection lens={lens} cursor={cursor} clues={clues} focus={focus} winner={winner} />
+			<SumSection lens={lens} cursor={cursor} clues={clues} lookups={lookups} focus={focus} winner={winner} />
 		</>
 	);
 }
@@ -457,12 +472,14 @@ function SumSection({
 	lens,
 	cursor,
 	clues,
+	lookups,
 	focus,
 	winner,
 }: {
 	lens: Lens;
 	cursor: number;
 	clues: readonly RankedClue[];
+	lookups: number;
 	focus: RankedClue;
 	winner: number;
 }) {
@@ -512,7 +529,7 @@ function SumSection({
 								<li>
 									<span className="step-k">ทำซ้ำ</span>
 									<span>
-										อีก {clues.length - 1} ข้อของตัวนี้ แล้วบวกทั้งหมด ได้คะแนนในขั้น 03 ทั้งหมดนี้คือการเปิดตาราง {clues.length} ครั้งกับการบวกเลข
+										อีก {lookups - 1} ข้อของตัวนี้ แล้วบวกทั้งหมด ได้คะแนนในขั้น 03 ทั้งหมดนี้คือการเปิดตาราง {lookups} ครั้งกับการบวกเลข
 									</span>
 								</li>
 							</ol>
