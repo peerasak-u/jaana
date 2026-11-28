@@ -5,7 +5,8 @@ export { createTaggerParser } from "./tagger/parser";
 export type { InferredField, NoteSpanOut, ParseWarning, TaggedAddress, TaggedRecipient, TaggedSpan, TaggerParser, TaggerParserOptions } from "./tagger/parser";
 export { createNoteReader } from "./notes/model";
 export type { NoteModel } from "./notes/model";
-export type { TaggerModel } from "./tagger/model";
+export type { AnyTaggerModel, EnsembleTaggerModel, TaggerModel } from "./tagger/model";
+export type { NeuralTaggerModel } from "./tagger/neural";
 export { LABELS } from "./types";
 export type {
   Abstention,

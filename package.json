@@ -1,17 +1,65 @@
 {
   "name": "jaana",
   "version": "0.3.0",
-  "private": true,
+  "description": "Thai address extraction from chat messages: name, phone, address, subdistrict, district, province, postcode and delivery notes. Tiny character models, no runtime dependencies.",
+  "keywords": [
+    "thai",
+    "address",
+    "parser",
+    "address-parser",
+    "ner",
+    "thailand",
+    "postcode",
+    "shipping",
+    "e-commerce",
+    "nlp"
+  ],
+  "license": "MIT",
+  "author": "Peerasak Unsakon",
+  "homepage": "https://peerasak-u.github.io/jaana/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/peerasak-u/jaana.git"
+  },
+  "bugs": {
+    "url": "https://github.com/peerasak-u/jaana/issues"
+  },
   "packageManager": "bun@1.3.5",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tagger-model": {
+      "types": "./dist/models/tagger-model.d.ts",
+      "default": "./dist/models/tagger-model.js"
+    },
+    "./gazetteer": {
+      "types": "./dist/models/gazetteer.d.ts",
+      "default": "./dist/models/gazetteer.js"
+    },
+    "./notes-model": {
+      "types": "./dist/models/notes-model.d.ts",
+      "default": "./dist/models/notes-model.js"
+    },
+    "./resources/*.json": "./resources/*.json",
+    "./package.json": "./package.json"
   },
+  "files": [
+    "dist",
+    "resources/tagger-model.json",
+    "resources/gazetteer.json",
+    "resources/notes-model.json"
+  ],
+  "sideEffects": false,
   "scripts": {
     "dev": "vite",
     "test": "bun test",
     "typecheck": "bunx tsc --noEmit",
-    "build": "bun build ./src/index.ts --outdir ./dist --target browser --format esm",
+    "build": "bun run scripts/build-package.ts",
     "build:demo": "vite build",
     "site:examples": "bun run scripts/site-examples.ts",
     "build:gazetteer": "bun run scripts/build-gazetteer.ts",
@@ -22,7 +70,8 @@
     "bench": "bun run bench/run.ts",
     "bench:tagger": "bun run bench/run-tagger.ts",
     "bench:list": "bun run bench/run-list.ts",
-    "bench:fixture": "bun run bench/run-fixture.ts"
+    "bench:fixture": "bun run bench/run-fixture.ts",
+    "prepublishOnly": "bun test && bun run typecheck && bun run build"
   },
   "devDependencies": {
     "@types/bun": "1.3.14",
