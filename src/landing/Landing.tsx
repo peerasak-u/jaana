@@ -22,14 +22,25 @@ function GithubIcon() {
 	);
 }
 
+/** map-pin from Lucide (lucide.dev, ISC). */
+function PinIcon() {
+	return (
+		<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+			<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+			<circle cx="12" cy="10" r="3" />
+		</svg>
+	);
+}
+
 function Nav() {
 	return (
 		<header className="nav-shell">
 			<nav className="nav" aria-label="หลัก">
 				<a className="brand" href="#top">
-					<span className="brand-mark" aria-hidden="true">จ</span>
+					<span className="brand-mark" aria-hidden="true">
+						<PinIcon />
+					</span>
 					<span>Jaana</span>
-					<span className="brand-th">จ่าหน้า</span>
 				</a>
 				<div className="nav-links">
 					<a href="#how">วิธีคิด</a>
@@ -647,7 +658,7 @@ export function Landing() {
 			</main>
 			<footer className="footer">
 				<div className="wrap footer-inner">
-					<span>Jaana · จ่าหน้า</span>
+					<span>Jaana</span>
 					<span className="footer-links">
 						<a href="demo.html">เดโมแบบเดิม</a>
 						<a href="explainer.html">คำอธิบายเชิงเทคนิค</a>
