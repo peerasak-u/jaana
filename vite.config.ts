@@ -11,6 +11,7 @@ export default defineConfig({
 			input: {
 				main: resolve(__dirname, "index.html"),
 				explainer: resolve(__dirname, "explainer.html"),
+				demo: resolve(__dirname, "demo.html"),
 			},
 		},
 	},

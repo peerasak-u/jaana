@@ -107,13 +107,29 @@ export function cueMarksOfRaw(raw: string): CueMarks {
 
 /**
  * Hashed feature buckets for every UTF-16 unit of `raw`. Changing any key
- * below changes the meaning of trained weights, so retrain the model.
+ * in `featureRows` changes the meaning of trained weights, so retrain the model.
  */
 export function featurize(
 	raw: string,
 	anchorFlags: Uint8Array,
 	dimension: number,
 ): Int32Array[] {
+	return featureRows(raw, anchorFlags, (key) => bucket(key, dimension)).map((row) => Int32Array.from(row));
+}
+
+/** The feature keys behind `featurize`, before hashing, for the site's explainer. */
+export function featureKeys(raw: string, anchorFlags: Uint8Array): string[][] {
+	return featureRows(raw, anchorFlags, (key) => key);
+}
+
+/** The bucket `featurize` hashes one feature key into. */
+export const featureBucket = bucket;
+
+function featureRows<T>(
+	raw: string,
+	anchorFlags: Uint8Array,
+	emit: (key: string) => T,
+): T[][] {
 	const n = raw.length;
 	const folded: string[] = [];
 	const classes: string[] = [];
@@ -152,13 +168,13 @@ export function featurize(
 		const text = tokens[index];
 		return text === undefined ? "^" : text.length > 10 ? "#" : text;
 	};
-	const rows: Int32Array[] = [];
+	const rows: T[][] = [];
 	let line = 0;
 	let lineStart = 0;
 	for (let i = 0; i < n; i += 1) {
-		const row: number[] = [bucket("b", dimension)];
+		const row: T[] = [emit("b")];
 		const add = (key: string): void => {
-			row.push(bucket(key, dimension));
+			row.push(emit(key));
 		};
 		for (let o = -3; o <= 3; o += 1) add(`u${o}:${c(i + o)}`);
 		for (let o = -3; o <= 2; o += 1) add(`b${o}:${c(i + o)}${c(i + o + 1)}`);
@@ -218,7 +234,7 @@ export function featurize(
 			add(`w-:${token(t - 1)}`);
 			add(`w+:${token(t + 1)}`);
 		}
-		rows.push(Int32Array.from(row));
+		rows.push(row);
 		if (raw[i] === "\n") {
 			lastCue = 0;
 			line += 1;
