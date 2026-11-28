@@ -1134,6 +1134,15 @@ pre {
 	line-height: 1.55;
 }
 
+.clue-times {
+	margin-left: 8px;
+	padding: 0 7px;
+	border-radius: 99px;
+	background: var(--surface-2);
+	color: var(--ink-3);
+	font: 500 11px/1.7 var(--mono);
+}
+
 .clue-key {
 	grid-area: key;
 	overflow: hidden;
@@ -2036,6 +2045,151 @@ pre {
 
 .closing-inner {
 	position: relative;
+}
+
+/* ───── install ───── */
+
+.install {
+	width: min(100%, 520px);
+	margin: 40px auto 0;
+	overflow: hidden;
+	border-radius: 22px;
+	background: #0f1513;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 18px 50px rgb(15 21 19 / 22%), 0 0 0 6px var(--mint-wash);
+	text-align: left;
+}
+
+.install-bar {
+	display: flex;
+	align-items: center;
+	padding: 10px 12px;
+	border-bottom: 1px solid rgb(255 255 255 / 8%);
+}
+
+.install-switch {
+	display: inline-flex;
+	gap: 2px;
+	padding: 3px;
+	border-radius: 99px;
+	background: rgb(255 255 255 / 6%);
+}
+
+.install-option {
+	height: 30px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 99px;
+	background: transparent;
+	color: rgb(214 230 224 / 58%);
+	font: 500 13px/1 var(--mono);
+	transition: all 0.18s var(--ease);
+}
+
+.install-option:hover {
+	color: #eef6f3;
+}
+
+.install-option[aria-checked="true"] {
+	background: #eef6f3;
+	color: #0f1513;
+	box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+
+.install-line {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 18px 14px 18px 22px;
+	font-family: var(--mono);
+}
+
+.install-prompt {
+	color: var(--brand-2);
+	font-size: 16px;
+	user-select: none;
+}
+
+.install-command {
+	flex: 1;
+	min-width: 0;
+	overflow-x: auto;
+	color: #eef6f3;
+	font-size: 16px;
+	white-space: nowrap;
+	animation: install-in 0.28s var(--ease);
+}
+
+@keyframes install-in {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+}
+
+.install-copy {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 7px;
+	height: 34px;
+	padding: 0 13px;
+	border: 1px solid rgb(255 255 255 / 12%);
+	border-radius: 99px;
+	background: rgb(255 255 255 / 4%);
+	color: rgb(214 230 224 / 80%);
+	font: 500 12.5px/1 var(--ui);
+	transition: all 0.18s var(--ease);
+}
+
+.install-copy:hover {
+	border-color: rgb(255 255 255 / 24%);
+	color: #fff;
+}
+
+.install-copy.is-done {
+	border-color: color-mix(in oklab, var(--brand-2) 60%, transparent);
+	color: #8fe3d4;
+}
+
+.license-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	margin: 22px 0 0;
+	color: var(--ink-3);
+	font-size: 14px;
+}
+
+.license-badge {
+	padding: 2px 9px;
+	border: 1px solid var(--mint);
+	border-radius: 99px;
+	background: var(--mint-wash);
+	color: var(--brand);
+	font: 600 11.5px/1.6 var(--mono);
+	letter-spacing: 0.04em;
+}
+
+@media (max-width: 640px) {
+	.install-line {
+		padding-left: 16px;
+	}
+
+	.install-command {
+		font-size: 14px;
+	}
+
+	.install-copy span {
+		display: none;
+	}
+
+	.install-copy {
+		width: 34px;
+		justify-content: center;
+		padding: 0;
+	}
 }
 
 .footer {

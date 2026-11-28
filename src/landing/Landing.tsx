@@ -478,15 +478,113 @@ function Try() {
 	);
 }
 
-const SNIPPET = `import { createTaggerParser, expandGazetteer } from "./src";
-import gazetteer from "./resources/gazetteer.json";
-import model from "./resources/tagger-model.json";
-import notes from "./resources/notes-model.json";
+const SNIPPET = `import { createTaggerParser, expandGazetteer } from "jaana";
+import gazetteer from "jaana/gazetteer";
+import model from "jaana/tagger-model";
+import notes from "jaana/notes-model";
 
 const parser = createTaggerParser(model, expandGazetteer(gazetteer), { notes });
 
 const { fields, notes: note, warnings } = parser.parse(chatMessage);
 // fields.name, .phone, .address, .subdistrict, .district, .province, .zipcode`;
+
+const MANAGERS = [
+	{ value: "npm", label: "npm", command: "npm install jaana" },
+	{ value: "bun", label: "bun", command: "bun add jaana" },
+	{ value: "pnpm", label: "pnpm", command: "pnpm add jaana" },
+	{ value: "yarn", label: "yarn", command: "yarn add jaana" },
+] as const;
+type Manager = (typeof MANAGERS)[number]["value"];
+const MANAGER_KEY = "jaana:package-manager";
+
+function storedManager(): Manager {
+	try {
+		const value = localStorage.getItem(MANAGER_KEY);
+		if (MANAGERS.some((manager) => manager.value === value)) return value as Manager;
+	} catch {
+		// Storage can be blocked; npm is the default.
+	}
+	return "npm";
+}
+
+function Install() {
+	const [manager, setManager] = useState<Manager>(storedManager);
+	const [copied, setCopied] = useState(false);
+	const command = MANAGERS.find((entry) => entry.value === manager)!.command;
+
+	useEffect(() => {
+		if (!copied) return;
+		const timer = setTimeout(() => setCopied(false), 1600);
+		return () => clearTimeout(timer);
+	}, [copied]);
+
+	function choose(value: Manager) {
+		setManager(value);
+		setCopied(false);
+		try {
+			localStorage.setItem(MANAGER_KEY, value);
+		} catch {
+			// Not remembering is fine.
+		}
+	}
+
+	async function copy() {
+		try {
+			await navigator.clipboard.writeText(command);
+			setCopied(true);
+		} catch {
+			// Clipboard refused: select the text so the shortcut still works.
+			const range = document.createRange();
+			const node = document.getElementById("install-command");
+			if (!node) return;
+			range.selectNodeContents(node);
+			getSelection()?.removeAllRanges();
+			getSelection()?.addRange(range);
+		}
+	}
+
+	return (
+		<div className="install">
+			<div className="install-bar">
+				<div className="install-switch" role="radiogroup" aria-label="ตัวจัดการแพ็กเกจ">
+					{MANAGERS.map((entry) => (
+						<button
+							key={entry.value}
+							type="button"
+							role="radio"
+							aria-checked={entry.value === manager}
+							className="install-option"
+							onClick={() => choose(entry.value)}
+						>
+							{entry.label}
+						</button>
+					))}
+				</div>
+			</div>
+			<div className="install-line">
+				<span className="install-prompt" aria-hidden="true">
+					$
+				</span>
+				<code id="install-command" key={command} className="install-command">
+					{command}
+				</code>
+				<button type="button" className={`install-copy ${copied ? "is-done" : ""}`} onClick={copy} aria-label="คัดลอกคำสั่ง">
+					{copied ? (
+						<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+							<path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+						</svg>
+					) : (
+						<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+							<rect x="5" y="5" width="8.5" height="8.5" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+							<path d="M10.5 3.2V3a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+						</svg>
+					)}
+					<span>{copied ? "คัดลอกแล้ว" : "คัดลอก"}</span>
+				</button>
+			</div>
+		</div>
+	);
+}
 
 function Code() {
 	return (
@@ -513,6 +611,11 @@ function Closing() {
 					<span className="display-soft">ได้จ่าหน้า.</span>
 				</h2>
 				<p className="hero-lede">โมเดลจิ๋วสองตัว แผนที่หนึ่งชุด และการบวกเลข ไม่ต้องมี LLM</p>
+				<Install />
+				<p className="license-line">
+					<span className="license-badge">MIT</span>
+					โอเพนซอร์ส ใช้ฟรี ดัดแปลงได้ ใช้ในงานเชิงพาณิชย์ได้
+				</p>
 				<div className="hero-cta">
 					{REPO_URL && (
 						<a className="btn btn-dark" href={REPO_URL}>

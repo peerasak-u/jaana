@@ -18,12 +18,25 @@ Two parsers share one gazetteer:
   It is the rule-based baseline and still wins on the hand-written messy
   fixture.
 
+## Install
+
+```sh
+npm install jaana
+# or
+bun add jaana
+pnpm add jaana
+yarn add jaana
+```
+
+The package is ESM with TypeScript types. It runs in Node, Bun, Deno,
+browsers and edge runtimes, and needs nothing at runtime.
+
 ## Use
 
 ```ts
-import { createTaggerParser, expandGazetteer } from "./src";
-import gazetteer from "./resources/gazetteer.json";
-import model from "./resources/tagger-model.json";
+import { createTaggerParser, expandGazetteer } from "jaana";
+import gazetteer from "jaana/gazetteer";
+import model from "jaana/tagger-model";
 
 const parser = createTaggerParser(model, expandGazetteer(gazetteer));
 const { fields, spans } = parser.parse(
@@ -46,7 +59,7 @@ const { fields, spans } = parser.parse(
 Pass the note model to read what the shopper wrote for the courier:
 
 ```ts
-import notes from "./resources/notes-model.json";
+import notes from "jaana/notes-model";
 
 const parser = createTaggerParser(model, expandGazetteer(gazetteer), { notes });
 parser.parse("88 ม.2 ต.หนองบัว อ.เมือง จ.อุดรธานี 41000 คุณแดง 0812345678 บ้านอยู่ตรงข้ามร้านของชำ รั้วสีเขียว ถ้าไม่อยู่ฝากร้านของชำได้เลยค่ะ").notes;
@@ -278,7 +291,14 @@ after whitespace normalization. Dataset expectations that expand abbreviations
 or correct typos are normalization tasks and do not count as selection
 failures.
 
-Gazetteer provenance and redistribution rights must be resolved before
-publishing the generated browser resources.
-
 See `CONTEXT.md` for the domain language and `docs/adr/` for decisions.
+
+## License
+
+MIT. Use it, change it, ship it in commercial products; see `LICENSE`.
+
+The gazetteer (`resources/gazetteer.json`) is built from `src/subdistricts.json`
+in [thai-address-splitter](https://github.com/peerasak-u/thai-address-splitter)
+(commit `6a365f1`, published on npm under ISC). It lists subdistrict, district,
+province and postcode names only. The models are trained by this repository
+and ship under the same MIT license.
