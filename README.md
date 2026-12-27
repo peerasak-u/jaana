@@ -153,18 +153,25 @@ bun run bench/run-chat.ts
 
 ## Delivery-note benchmark
 
-GUIDE v3 marks notes with `R`. Measured on 2026-11-19 with
-`bun run bench/run-notes.ts`, character F1 of the note text and records whose
-notes match exactly:
+GUIDE v3 marks notes with `R`. These scores from 2026-12-27 count non-space
+UTF-16 units for precision, recall and F1. Exact counts include messages
+where both the reader and the annotation have no note.
 
-| Set | Note reader | Cue-word rules |
-|---|---:|---:|
-| Dev: spent v3 and dev r4, 730 records, 115 with notes | F1 0.869, exact 697 | F1 0.532, exact 643 |
-| Sealed holdout v5 `notes`, 120 records, 92 with notes, read once | F1 0.939, exact 95 | F1 0.709, exact 58 |
+| Set | Precision | Recall | F1 | Exact | Cue-word rules F1 |
+|---|---:|---:|---:|---:|---:|
+| Dev, spent v3 and dev r4 | 0.898 | 0.844 | 0.870 | 701/730 | 0.532 |
+| Sealed v5, second evaluation | 0.966 | 0.923 | 0.944 | 97/120 | 0.709 |
+| Order questions and courier instructions | 0.808 | 0.938 | 0.868 | 48/60 | n/a |
 
-The reader adds about 0.4 ms per message. v5 was written by the same kind of
-writer agent as the `notes.w7*` train files, so read it as an upper bound.
-The shipped tagger gets 110 of the 120 v5 records exact on the seven fields.
+We chose the model on dev and checked v5 after training. The same kind of
+agent wrote v5 and the `notes.w7*` training files, so treat v5 as an upper
+bound. The tagger still matches all seven fields on 110 of 120 v5 records.
+
+The separate intent check runs 30 synthetic messages with and without a
+recipient through the full parser. It covers questions, instructions and
+messages that contain both. Compared with 0.3.1, exact matches rose from
+41 to 48, but character recall fell from 0.966 to 0.938. Keep these cases
+out of training and model selection.
 
 Retrain the note reader (seconds, no PyTorch). `scripts/notes/teach.ts`
 relabels the train pool with Claude (resumable; about $1 with Haiku and $3
@@ -173,6 +180,7 @@ for the Sonnet pass over likely-note records):
 ```bash
 bun run scripts/notes/train.ts --eval dev --epochs 12 --dimension 65536 --output resources/notes-model.json
 bun run bench/run-notes.ts --set dev
+bun run bench/notes/intent.ts
 ```
 
 ## Commands
