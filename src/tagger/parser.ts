@@ -1,4 +1,4 @@
-import { createNoteReader, joinNotes, type NoteModel } from "../notes/model";
+import { createNoteReader, joinNotes, type NoteReader, type NoteModel } from "../notes/model";
 import { similarityRatio } from "../candidate/fuzzy-match";
 import { normalizeCandidate, normalizePostcode, typedPhone } from "../normalize";
 import type { LocationTuple, OutputLabel, ParsedFields } from "../types";
@@ -95,8 +95,8 @@ export interface NoteSpanOut {
 }
 
 export interface TaggerParserOptions {
-	/** The delivery-note reader's weights. Without it, `parse` returns no `notes`. */
-	readonly notes?: NoteModel;
+	/** Delivery-note weights or a prepared reader. Without it, `parse` returns no `notes`. */
+	readonly notes?: NoteModel | NoteReader;
 }
 
 export interface TaggerParser {
@@ -569,7 +569,7 @@ export function createTaggerParser(
 ): TaggerParser {
 	const parser = createScoredParser(scorerOf(model), locations);
 	if (!options.notes) return parser;
-	const reader = createNoteReader(options.notes);
+	const reader = "read" in options.notes ? options.notes : createNoteReader(options.notes);
 	return {
 		parse(raw) {
 			const result = parser.parse(raw);

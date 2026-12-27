@@ -1,6 +1,6 @@
 {
   "name": "jaana",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Thai address extraction from chat messages: name, phone, address, subdistrict, district, province, postcode and delivery notes. Tiny character models, no runtime dependencies.",
   "keywords": [
     "thai",
@@ -40,6 +40,10 @@
     "./gazetteer": {
       "types": "./dist/models/gazetteer.d.ts",
       "default": "./dist/models/gazetteer.js"
+    },
+    "./intent-notes": {
+      "types": "./dist/intent-notes.d.ts",
+      "default": "./dist/intent-notes.js"
     },
     "./notes-model": {
       "types": "./dist/models/notes-model.d.ts",

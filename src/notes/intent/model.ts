@@ -4,6 +4,7 @@ export type Mode = "chars" | "words" | "cues" | "full";
 export interface Model {
 	mode: Mode;
 	weights: Record<string, number[]>;
+	keyOf?: (feature: string) => string;
 }
 
 const tokenizer = new Intl.Segmenter("th", { granularity: "word" });
@@ -91,7 +92,7 @@ export function vector(model: Model, text: string) {
 	const active: [number[], number][] = [];
 	let norm = 0;
 	for (const [key, value] of features(text, model.mode)) {
-		const w = model.weights[key];
+		const w = model.weights[model.keyOf ? model.keyOf(key) : key];
 		if (w) {
 			active.push([w, value]);
 			norm += value * value;

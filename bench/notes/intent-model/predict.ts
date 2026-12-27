@@ -2,8 +2,8 @@
 import { createTaggerParser } from "../../../src";
 import { createNoteReader, joinNotes } from "../../../src/notes/model";
 import { loadParserResources } from "../../gazetteer";
-import { classify, type Model } from "./model";
-import { clauses, reader } from "./reader";
+import { classify, type Model } from "../../../src/notes/intent/model";
+import { clauses, reader } from "../../../src/notes/intent/reader";
 
 const model: Model = await Bun.file(".bench-results/intent/full.json").json();
 const { locations } = await loadParserResources("resources/gazetteer.json");

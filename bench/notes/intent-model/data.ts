@@ -1,7 +1,7 @@
-import { clauses } from "./reader";
+import { clauses } from "../../../src/notes/intent/reader";
 import assert from "node:assert/strict";
 import { loadNoteSet } from "../data";
-import { labels, normalize, type Label } from "./model";
+import { labels, normalize, type Label } from "../../../src/notes/intent/model";
 
 export interface Sample {
 	id: string;

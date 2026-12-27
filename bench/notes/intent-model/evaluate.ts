@@ -10,7 +10,7 @@ import { holdout } from "../payank/holdout";
 import { check } from "../payank/contrast/check";
 import { unseen } from "../payank/contrast/unseen";
 import { fresh } from "./fresh";
-import { reader } from "./reader";
+import { reader } from "../../../src/notes/intent/reader";
 import { evaluate, output } from "./train";
 
 const { locations } = await loadParserResources("resources/gazetteer.json");

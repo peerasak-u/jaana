@@ -1,5 +1,5 @@
 import { dataset, type Sample } from "./data";
-import { classify, features, labels, probabilities, vector, type Mode, type Model } from "./model";
+import { classify, features, labels, probabilities, vector, type Mode, type Model } from "../../../src/notes/intent/model";
 
 export function fit(train: Sample[], mode: Mode): Model {
 	const counts = new Map<string, number>();

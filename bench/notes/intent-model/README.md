@@ -1,8 +1,8 @@
 # Thai delivery intent experiment
 
 The trained reader recovered the exact note on **217 of 240** new synthetic
-messages (90.4%). It leaves the package, the seven address fields and the
-shipped weights unchanged. This experiment uses Bun's Thai word segmenter
+messages (90.4%). The opt-in reader leaves the seven address fields and
+the original note model unchanged. This experiment uses Bun's Thai word segmenter
 (`Intl.Segmenter`). Payank supplies syllables in the earlier comparison arm.
 
 ## Reproduce
@@ -25,9 +25,13 @@ evaluation command.
 Local files in `.bench-results/intent/` include the split dataset in
 `dataset.json`, the trained classifier in `full.json` and all scores,
 confusion matrices and failures in `results.json`. These are generated files.
-The uncompressed model is 2,328,197 bytes. Its vocabulary contains fragments
-of training text. Review size, vocabulary and segmentation portability
-before considering a package release.
+The local full model is 2,328,197 bytes and contains vocabulary fragments.
+Run `bun run bench/notes/intent-model/export.ts` after training to rebuild
+`resources/intent-model.json`. The exporter replaces feature text with pairs
+of 32-bit fingerprints, checks for collisions and verifies all four weights
+per feature after decoding. Only the optional `jaana/intent-notes` entry
+point includes this data. Word boundaries may vary with the runtime's ICU
+version.
 
 | File | SHA-256 |
 |---|---|
@@ -58,7 +62,7 @@ questions and tracking requests. Report describes a past delivery or problem.
   adjacent word pairs, cue groups and combinations of those groups. All
   features must occur in at least two samples. The full model scored
   170/184 on development, with macro F1 91.3% and courier F1 97.1%.
-* [reader.ts](reader.ts) splits the text outside the shipped field spans at
+* [reader.ts](../../../src/notes/intent/reader.ts) splits the text outside the shipped field spans at
   line breaks, particles and some question/action boundaries. The shipped
   character reader provides prior spans. A courier score can suppress a span,
   expand it to a clause, or add a missed clause. Short fragments, non-Thai

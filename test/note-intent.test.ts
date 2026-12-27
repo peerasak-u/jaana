@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { classify, labels, normalize, type Model } from "../bench/notes/intent-model/model";
-import { clauses, reader } from "../bench/notes/intent-model/reader";
+import { classify, labels, normalize, type Model } from "../src/notes/intent/model";
+import { clauses, reader } from "../src/notes/intent/reader";
 import { fit } from "../bench/notes/intent-model/train";
 import { fresh } from "../bench/notes/intent-model/fresh";
 import { joinNotes } from "../src/notes/model";
@@ -49,5 +49,29 @@ test("fresh evaluation contains 120 unique messages paired with address contexts
 		const a = records[i]!,
 			b = records[i + 1]!;
 		expect(joinNotes(a.raw, a.gold)).toEqual(joinNotes(b.raw, b.gold));
+	}
+});
+
+test("the optional packed reader preserves fields and filters courier instructions", async () => {
+	const { createTaggerParser, expandGazetteer } = await import("../src");
+	const { createIntentNoteReader } = await import("../src/intent-notes");
+	const model = await Bun.file("resources/tagger-model.json").json();
+	const locations = expandGazetteer(await Bun.file("resources/gazetteer.json").json());
+	const plain = createTaggerParser(model, locations);
+	const notes = createIntentNoteReader(await Bun.file("resources/notes-model.json").json());
+	const parser = createTaggerParser(model, locations, { notes });
+	for (const [raw, expected] of [
+		["ของส่งแล้วหรือยังคะสามารถวางไว้ที่หน้าประตูได้เลยจ้า", "สามารถวางไว้ที่หน้าประตู"],
+		["ถ้าทางร้านเช็กยอดแล้วโทรยืนยันด้วยค่ะ", null],
+		["วันไหนมาส่งโทรก่อนนะ", "วันไหนมาส่งโทรก่อน"],
+		[
+			"ณิชา ใจดี 0891234567\n47/9 ซอยสวนผัก แขวงตลิ่งชัน เขตตลิ่งชัน กรุงเทพฯ 10170\n📦 ส่งถึงกี่โมงวางหน้าบ้านนะ",
+			"วางหน้าบ้าน",
+		],
+	] as const) {
+		const { notes, noteSpans, ...address } = parser.parse(raw);
+		expect(address).toEqual(plain.parse(raw));
+		expect(notes).toBe(expected);
+		expect(joinNotes(raw, noteSpans!)).toBe(expected);
 	}
 });

@@ -10,7 +10,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 await rm("dist", { recursive: true, force: true });
-await $`bun build ./src/index.ts --outdir ./dist --target browser --format esm`;
+await $`bun build ./src/index.ts ./src/intent-notes.ts --outdir ./dist --target browser --format esm`;
 await $`bunx tsc -p tsconfig.build.json`;
 
 // Node's ESM resolution (TypeScript "nodenext") needs explicit extensions.

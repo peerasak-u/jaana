@@ -1,5 +1,5 @@
-import type { FieldSpan, NoteReader } from "../../../src/notes/model";
-import { trimNote, type NoteRange } from "../../../src/notes/trim";
+import type { FieldSpan, NoteReader } from "../model";
+import { trimNote, type NoteRange } from "../trim";
 import { classify, type Model } from "./model";
 
 // Keep the question attached to its clause. Only split an unpunctuated

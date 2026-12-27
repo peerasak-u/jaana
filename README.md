@@ -79,6 +79,33 @@ the same expanded gazetteer. Pass `{ diagnostics: "full" }` to it for candidate
 evidence, pruning outcomes, and abstention reasons. Full diagnostics may
 contain input text, so do not log them for private data.
 
+### Experimental Thai note intent reader
+
+Use this optional reader when a chat mixes order questions, instructions
+for the shop and delivery notes. It requires Thai word segmentation via
+`Intl.Segmenter`. The regular note reader remains available as above.
+
+```ts
+import { createTaggerParser, expandGazetteer } from "jaana";
+import { createIntentNoteReader } from "jaana/intent-notes";
+import gazetteer from "jaana/gazetteer";
+import model from "jaana/tagger-model";
+import notes from "jaana/notes-model";
+
+const parser = createTaggerParser(model, expandGazetteer(gazetteer), {
+  notes: createIntentNoteReader(notes),
+});
+parser.parse("ของส่งแล้วหรือยังคะสามารถวางไว้ที่หน้าประตูได้เลยจ้า").notes;
+// "สามารถวางไว้ที่หน้าประตู"
+parser.parse("ถ้าทางร้านเช็กยอดแล้วโทรยืนยันด้วยค่ะ").notes;
+// null
+```
+
+The extra weights load only when you import the optional entry point.
+Reported speech can still look like a new instruction. Check the
+[synthetic results and limitations](bench/notes/intent-model/README.md)
+against your own messages.
+
 ## What ships
 
 | File | Raw | Gzip |
@@ -86,7 +113,8 @@ contain input text, so do not log them for private data.
 | `resources/tagger-model.json` (linear + neural) | 742 KB | 168 KB |
 | `resources/gazetteer.json` (7,431 tuples) | 345 KB | 59 KB |
 | `resources/notes-model.json` (delivery notes, optional) | 88 KB | 55 KB |
-| `dist/index.js` (both parsers and the note reader) | 165 KB | 41 KB |
+| `dist/index.js` (both parsers and the note reader) | 166 KB | 41 KB |
+| `dist/intent-notes.js` (optional Thai intent reader and weights) | 1,552 KB | 730 KB |
 
 The model file is an ensemble: the linear half holds an Int8Array and a
 transition table, the neural half holds int8 tensors with one scale each.

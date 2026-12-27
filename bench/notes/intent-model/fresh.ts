@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { labels, normalize } from "./model";
+import { labels, normalize } from "../../../src/notes/intent/model";
 import type { Sample } from "./data";
 
 export async function fresh(samples: Sample[]) {
