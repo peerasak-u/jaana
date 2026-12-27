@@ -77,6 +77,20 @@ describe("note decoding", () => {
 		}
 	});
 
+	test("snapping cannot join two instructions across a question", () => {
+		const raw = "โทรก่อนส่งถึงกี่โมงวางหน้าบ้าน";
+		const first = { start: 0, end: raw.indexOf("ส่ง") };
+		const last = { start: raw.indexOf("วาง"), end: raw.length };
+		const labels = new Uint8Array(raw.length).fill(1, first.start, first.end).fill(1, last.start);
+		expect(noteRanges(raw, labels, new Uint8Array(raw.length).fill(1))).toEqual([first, last]);
+	});
+
+	test("snapping restores a clipped timing clause that continues past the question word", () => {
+		const raw = "วันไหนมาส่งโทรก่อน";
+		const labels = new Uint8Array(raw.length).fill(1, raw.indexOf("ส่ง"));
+		expect(noteRanges(raw, labels, new Uint8Array(raw.length).fill(1))).toEqual([{ start: 0, end: raw.length }]);
+	});
+
 	test("never labels a field unit or a line break, and never opens inside a Thai cluster", () => {
 		const raw = "ส่ง คุณแดง\nวางไว้หน้าบ้าน";
 		const spans = [{ label: "NAME", start: 4, end: 10 }];
@@ -121,9 +135,9 @@ describe("note tidying at glued particles", () => {
 
 describe("the shipped note model", async () => {
 	const notes = (await Bun.file("resources/notes-model.json").json()) as NoteModel;
-	const parser = createTaggerParser(model as never, expandGazetteer(gazetteer as never), { notes });
+	const parser = createTaggerParser(model as never, locations, { notes });
+	const plain = createTaggerParser(model as never, locations);
 
-	const plain = createTaggerParser(model as never, expandGazetteer(gazetteer as never));
 	for (const prefix of ["", "บ้านเลขที่ 12/34\n", "คุณสมชาย ใจดี 0891234567\n12 ม.4 ต.ธาตุเชิงชุม อ.เมือง จ.สกลนคร 47000\n"]) {
 		for (const [message, expected] of [
 			["ของมาถึงวันไหนครับ", null],
