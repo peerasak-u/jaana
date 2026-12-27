@@ -45,7 +45,8 @@ const CUES: readonly (readonly string[])[] = [
 
 function fold(character: string): string {
 	if (THAI_DIGITS.includes(character) || /[0-9]/u.test(character)) return "0";
-	return character.toLowerCase();
+	// Lowercasing can expand a unit (İ → i + combining dot), shifting every later cue.
+	return character.toLowerCase()[0]!;
 }
 
 function bucket(key: string, dimension: number): number {
@@ -76,7 +77,7 @@ export function noteFeatures(
 	for (const span of spans) for (let index = span.start; index < span.end; index += 1) field[index] = FIELD_CODE[span.label] ?? "x";
 	const free = new Uint8Array(n);
 	for (let index = 0; index < n; index += 1) free[index] = field[index] === "" && raw[index] !== "\n" ? 1 : 0;
-	const folded = Array.from(raw, fold);
+	const folded = Array.from({ length: n }, (_, index) => fold(raw[index]!));
 	// Field text reads as one placeholder, so the window sees the layout around a field, not its words.
 	const view = folded.map((character, index) => (field[index] ? `<${field[index]}>` : character));
 	const c = (index: number): string => (index < 0 || index >= n ? "^" : view[index]!);
@@ -213,13 +214,13 @@ const BINDS_TO_PREVIOUS = /[ะ-ฺๅ็-๎]/u;
 const BINDS_TO_NEXT = /[เ-ไ]/u;
 const LATIN = /[A-Za-z]/u;
 
-/** Whether a note may start at `index`, and end right before it: never inside a Thai cluster or a Latin word. */
+/** Notes cannot split a surrogate pair, a Thai cluster or a Latin word. */
 export function noteBreaks(raw: string): Uint8Array {
 	const breaks = new Uint8Array(raw.length + 1).fill(1);
 	for (let index = 1; index < raw.length; index += 1) {
 		const previous = raw[index - 1]!;
 		const current = raw[index]!;
-		if (BINDS_TO_PREVIOUS.test(current) || BINDS_TO_NEXT.test(previous) || (LATIN.test(previous) && LATIN.test(current))) breaks[index] = 0;
+		if (raw.codePointAt(index - 1)! > 0xffff || BINDS_TO_PREVIOUS.test(current) || BINDS_TO_NEXT.test(previous) || (LATIN.test(previous) && LATIN.test(current))) breaks[index] = 0;
 	}
 	return breaks;
 }
