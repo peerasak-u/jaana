@@ -259,11 +259,9 @@ export function decodeNotes(scores: Float64Array, free: Uint8Array, transitions:
 	return labels;
 }
 
-/**
- * Note runs as tidied clause pieces. Each run first grows to the whitespace
- * around it, within free text, because the model often stops a character
- * short of a word's edge; the particles a word carries are trimmed after.
- */
+const QUESTION_END = /(?:กี่โมง|วันไหน|เมื่อไหร่|เมื่อไร|หรือยัง)(?:คะ|ค่ะ|ครับ)?[?？]?$/u;
+
+/** Repair partial words without pulling a question the decoder excluded back into the note. */
 export function noteRanges(raw: string, labels: Uint8Array, free?: Uint8Array): NoteRange[] {
 	const runs: NoteRange[] = [];
 	const open = (index: number): boolean => !free || free[index] === 1;
@@ -274,8 +272,12 @@ export function noteRanges(raw: string, labels: Uint8Array, free?: Uint8Array): 
 		while (end < labels.length && labels[end]) end += 1;
 		index = end;
 		if (free) {
-			while (start > 0 && open(start - 1) && !/\s/u.test(raw[start - 1]!)) start -= 1;
-			while (end < raw.length && open(end) && !/\s/u.test(raw[end]!)) end += 1;
+			let left = start;
+			let right = end;
+			while (left > 0 && !labels[left - 1] && open(left - 1) && !/\s/u.test(raw[left - 1]!)) left -= 1;
+			while (right < raw.length && !labels[right] && open(right) && !/\s/u.test(raw[right]!)) right += 1;
+			if (!QUESTION_END.test(raw.slice(left, start))) start = left;
+			if (!QUESTION_END.test(raw.slice(end, right))) end = right;
 		}
 		const last = runs[runs.length - 1];
 		if (last && start <= last.end) runs[runs.length - 1] = { start: last.start, end: Math.max(end, last.end) };
