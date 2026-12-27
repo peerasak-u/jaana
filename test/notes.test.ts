@@ -3,7 +3,7 @@ import { locationMap } from "../bench/chat/load";
 import { parseSource } from "../bench/chat/markup";
 import { loadParserResources } from "../bench/gazetteer";
 import { placeNotes } from "../bench/notes/residue";
-import { decodeNotes, noteBreaks, noteFeatures, type NoteModel } from "../src/notes/model";
+import { decodeNotes, noteBreaks, noteFeatures, noteRanges, type NoteModel } from "../src/notes/model";
 import { tidyNotes, trimNote } from "../src/notes/trim";
 import { createTaggerParser, expandGazetteer } from "../src";
 import gazetteer from "../resources/gazetteer.json";
@@ -67,6 +67,16 @@ describe("note trimming", () => {
 });
 
 describe("note decoding", () => {
+	test("snapping keeps a decoded instruction separate from an adjacent question", () => {
+		const text = "วางหน้าบ้าน";
+		for (const raw of [`ส่งถึงกี่โมง${text}นะ`, `ส่งถึงกี่โมง ${text}นะ`, `${text}ส่งถึงกี่โมง`]) {
+			const start = raw.indexOf(text);
+			const end = start + text.length;
+			const labels = new Uint8Array(raw.length).fill(1, start, end);
+			expect(noteRanges(raw, labels, new Uint8Array(raw.length).fill(1))).toEqual([{ start, end }]);
+		}
+	});
+
 	test("never labels a field unit or a line break, and never opens inside a Thai cluster", () => {
 		const raw = "ส่ง คุณแดง\nวางไว้หน้าบ้าน";
 		const spans = [{ label: "NAME", start: 4, end: 10 }];
@@ -112,6 +122,25 @@ describe("note tidying at glued particles", () => {
 describe("the shipped note model", async () => {
 	const notes = (await Bun.file("resources/notes-model.json").json()) as NoteModel;
 	const parser = createTaggerParser(model as never, expandGazetteer(gazetteer as never), { notes });
+
+	const plain = createTaggerParser(model as never, expandGazetteer(gazetteer as never));
+	for (const prefix of ["", "บ้านเลขที่ 12/34\n", "คุณสมชาย ใจดี 0891234567\n12 ม.4 ต.ธาตุเชิงชุม อ.เมือง จ.สกลนคร 47000\n"]) {
+		for (const [message, expected] of [
+			["ของมาถึงวันไหนครับ", null],
+			["วันไหนมาส่งโทรก่อนนะ", "วันไหนมาส่งโทรก่อน"],
+			["ส่งถึงกี่โมง วางหน้าบ้านนะ", "วางหน้าบ้าน"],
+			["ส่งถึงกี่โมงวางหน้าบ้านนะ", "วางหน้าบ้าน"],
+		] as const) {
+			const raw = prefix + message;
+			test(`keeps courier instructions and excludes status questions in ${JSON.stringify(raw)}`, () => {
+				const result = parser.parse(raw);
+				expect(result.recipients).toEqual(plain.parse(raw).recipients);
+				expect(result.notes).toBe(expected);
+				const start = expected ? raw.indexOf(expected) : -1;
+				expect(result.noteSpans).toEqual(expected ? [{ start, end: start + expected.length, text: expected }] : []);
+			});
+		}
+	}
 
 	test("keeps a landmark inside the address run in the address", () => {
 		const result = parser.parse("คุณสมชาย ใจดี 0891234567\n12 ม.4 ตรงข้ามร้านของชำป้าแดง ต.ธาตุเชิงชุม อ.เมือง จ.สกลนคร 47000\nวางของไว้หน้าประตูรั้วได้เลยค่ะ");
