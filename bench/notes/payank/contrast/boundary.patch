@@ -1,0 +1,13 @@
+--- a/src/notes/model.ts
++++ b/src/notes/model.ts
+@@ -278,2 +278,3 @@
+-			if (!QUESTION_END.test(raw.slice(left, start))) start = left;
+-			if (!QUESTION_END.test(raw.slice(end, right))) end = right;
++			// Limit partial-word repair to six UTF-16 units on either side.
++			if (start - left <= 6 && !QUESTION_END.test(raw.slice(left, start))) start = left;
++			if (right - end <= 6 && !QUESTION_END.test(raw.slice(end, right))) end = right;
+--- a/src/notes/trim.ts
++++ b/src/notes/trim.ts
+@@ -17 +17 @@
+-const GLUED_PARTICLE = /(?<=[ก-๛])(?:นะคะ|นะครับ|ค่ะ|ครับ|ได้ไหม|ได้มั้ย|จ้า)(?=[ก-ฮเ-ไ])/gu;
++const GLUED_PARTICLE = /(?<=[ก-๛])(?:นะคะ|นะครับ|ค่ะ|ครับ|ได้ไหม|ได้มั้ย|(?<!เ)จ้า)(?=[ก-ฮเ-ไ])/gu;

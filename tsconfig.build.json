@@ -9,5 +9,5 @@
     "types": [],
     "lib": ["ES2022", "DOM"]
   },
-  "include": ["src/index.ts"]
+  "include": ["src/index.ts", "src/intent-notes.ts"]
 }

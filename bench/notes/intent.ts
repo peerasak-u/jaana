@@ -81,8 +81,9 @@ function evaluate(records: NoteExample[]) {
 
 const standalone = examples("");
 const addressed = examples(address);
-console.log(JSON.stringify({
+export const intentExamples = [...standalone, ...addressed];
+if (import.meta.main) console.log(JSON.stringify({
 	standalone: evaluate(standalone),
 	addressed: evaluate(addressed),
-	total: evaluate([...standalone, ...addressed]),
+	total: evaluate(intentExamples),
 }, null, 2));

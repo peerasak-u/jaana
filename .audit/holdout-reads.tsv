@@ -19,3 +19,11 @@ ts	model	gzipBytes	holdout	taggerExact	records
 2026-11-18T17:52:52.481Z	resources/notes-model.json	54944	v5/notes-exact	95	120
 2026-12-27T01:33:19.454Z	resources/tagger-model.json	168495	v5/notes-seven-fields	110	120
 2026-12-27T01:33:19.454Z	resources/notes-model.json	55121	v5/notes-exact	97	120
+2026-12-27T04:56:26.572Z	resources/tagger-model.json	168495	v5/notes-seven-fields	110	120
+2026-12-27T04:56:26.572Z	resources/notes-model.json	55121	v5/notes-exact	97	120
+2026-12-27T05:01:55.395Z	resources/tagger-model.json	168495	v5/notes-seven-fields	110	120
+2026-12-27T05:01:55.395Z	.bench-results/notes16/B/notes-model.json	54841	v5/notes-exact	99	120
+2026-12-27T05:02:04.306Z	resources/tagger-model.json	168495	v5/notes-seven-fields	110	120
+2026-12-27T05:02:04.306Z	.bench-results/notes16/C/notes-model.json	55939	v5/notes-exact	100	120
+2026-12-27T05:02:12.857Z	resources/tagger-model.json	168495	v5/notes-seven-fields	110	120
+2026-12-27T05:02:12.857Z	.bench-results/notes16/D/notes-model.json	55863	v5/notes-exact	101	120
