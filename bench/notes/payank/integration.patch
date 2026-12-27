@@ -1,0 +1,28 @@
+--- a/src/notes/model.ts
++++ b/src/notes/model.ts
+@@ -1 +1,4 @@
++import { segment } from "./payank/index";
++import { syllableFeatures } from "./features";
++import { config, schema } from "./experiment";
+ import { tidyNotes, type NoteRange } from "./trim";
+@@ -11,0 +15 @@
++	readonly featureSchema?: string;
+@@ -73,0 +78 @@
++	useSyllables = true,
+@@ -79,0 +85 @@
++	const extra = useSyllables ? syllableFeatures(raw, free, segment, config) : undefined;
+@@ -195,0 +202 @@
++		if (extra) for (const key of extra[i]!) add(key);
+@@ -293,0 +301,2 @@
++	const useSyllables = model.featureSchema !== undefined;
++	if (useSyllables && model.featureSchema !== schema) throw new Error("incompatible note feature schema");
+@@ -298 +307 @@
+-			const { rows, free } = noteFeatures(raw, spans, model.dimension);
++			const { rows, free } = noteFeatures(raw, spans, model.dimension, useSyllables);
+--- a/scripts/notes/train.ts
++++ b/scripts/notes/train.ts
+@@ -1 +1,2 @@
++import { schema } from "../../src/notes/experiment";
+ /**
+@@ -101,0 +103 @@
++	featureSchema: schema,

@@ -1,0 +1,12 @@
+--- a/src/notes/model.ts
++++ b/src/notes/model.ts
+@@ -286,3 +286,6 @@
+-			// Limit partial-word repair to six UTF-16 units on either side.
+-			if (start - left <= 6 && !QUESTION_END.test(raw.slice(left, start))) start = left;
+-			if (right - end <= 6 && !QUESTION_END.test(raw.slice(end, right))) end = right;
++			// Only block long extensions when the gap has a possible clause boundary.
++			const clause = /(?:คะ|ค่ะ|ครับ|[?？]|ไหม|มั้ย|รึยัง|หรือยัง|หรือเปล่า)/u;
++			const mayRepair = (gap: string) =>
++				!QUESTION_END.test(gap) && (gap.length <= 6 || !clause.test(gap));
++			if (mayRepair(raw.slice(left, start))) start = left;
++			if (mayRepair(raw.slice(end, right))) end = right;

@@ -173,6 +173,13 @@ messages that contain both. Compared with 0.3.1, exact matches rose from
 41 to 48, but character recall fell from 0.966 to 0.938. Keep these cases
 out of training and model selection.
 
+The [Payank experiment](bench/notes/payank/README.md) reduced exact-note
+errors by 4.2% on a separate synthetic set. It missed the 20% adoption
+threshold, so the shipped reader remains unchanged. A separate
+[Thai intent classifier](bench/notes/intent-model/README.md) recovered
+217 of 240 exact notes on 120 new synthetic messages tested both alone
+and with an address. Its training and demo scripts live under `bench/`.
+
 Retrain the note reader (seconds, no PyTorch). `scripts/notes/teach.ts`
 relabels the train pool with Claude (resumable; about $1 with Haiku and $3
 for the Sonnet pass over likely-note records):
