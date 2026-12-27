@@ -1,6 +1,6 @@
 {
   "name": "jaana",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Thai address extraction from chat messages: name, phone, address, subdistrict, district, province, postcode and delivery notes. Tiny character models, no runtime dependencies.",
   "keywords": [
     "thai",
